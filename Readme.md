@@ -1,4 +1,4 @@
-Thips project brings up the Soyes XS15 from AOSP 8.1 with spoofed values,
+This project brings up the Soyes XS15 from AOSP 8.1 with spoofed values,
 
 to Lineage OS 17.1.
 
