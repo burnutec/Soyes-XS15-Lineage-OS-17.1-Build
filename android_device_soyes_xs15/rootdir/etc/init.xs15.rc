@@ -1,0 +1,59 @@
+# Soyes XS15 system-side init (lives in /system/etc/init, parsed before vendor rc)
+
+on early-init
+    # ld.config.27 with the 3 extra Oreo libs allowed for vendor processes.
+    # Must be in place before ANY vendor HAL is exec'd.
+    mount none /system/etc/ld.config.27.xs15.txt /system/etc/ld.config.27.txt bind
+    # 8.1 omx service + old minijail: needs the 8.1 seccomp policy (else abort -> media hangs)
+    mount none /system/etc/seccomp_policy/mediacodec.policy.xs15 /system/etc/seccomp_policy/mediacodec.policy bind
+
+on fs
+    # Before the vendor's "mount_all /vendor/etc/fstab.mt6580" (same trigger,
+    # system rc is parsed first): stock fstab without the FDE metadata flag.
+    mount none /system/etc/fstab.xs15 /vendor/etc/fstab.mt6580 bind
+
+on post-fs-data
+    # 8.1 vendor wpa_supplicant still uses the Android 8 config location.
+    # (Android 10 keeps networks in WifiConfigStore.xml, so refreshing these is harmless.)
+    mkdir /data/misc/wifi 0770 wifi wifi
+    mkdir /data/misc/wifi/sockets 0770 wifi wifi
+    copy /vendor/etc/wifi/wpa_supplicant.conf /data/misc/wifi/wpa_supplicant.conf
+    copy /vendor/etc/wifi/wpa_supplicant.conf /data/misc/wifi/p2p_supplicant.conf
+    chown wifi wifi /data/misc/wifi/wpa_supplicant.conf
+    chown wifi wifi /data/misc/wifi/p2p_supplicant.conf
+    chmod 0660 /data/misc/wifi/wpa_supplicant.conf
+    chmod 0660 /data/misc/wifi/p2p_supplicant.conf
+    # /vendor/default.prop sets persist.sys.usb.config=mtp (no adb). Default to MTP+adb
+    # once; after that the user's choice in the USB menu is left alone.
+    setprop persist.sys.usb.config mtp,adb
+
+on boot
+    write /sys/devices/system/cpu/cpufreq/interactive/boost 0
+    write /sys/devices/system/cpu/cpufreq/interactive/go_hispeed_load 90
+
+on property:sys.boot_completed=1
+    # 360x640 logical display, centred on the 480x640 framebuffer = exactly the
+    # visible glass (ruler test: columns 60-419). Persists in settings anyway.
+    exec_background - system system -- /system/bin/wm size 360x640
+    exec_background - root root -- /system/bin/sh /system/bin/xs15-zram.sh
+    write /sys/block/mmcblk0/queue/read_ahead_kb 512
+
+
+# GPS: gps_drv.ko loads late (after the combo chip is up), so the vendor's
+# post-fs-data chown of these sysfs files runs before they exist.
+on property:gps_drv.ko=1
+    chown gps gps /sys/class/gpsdrv/gps/pwrctl
+    chown gps gps /sys/class/gpsdrv/gps/suspend
+    chown gps gps /sys/class/gpsdrv/gps/state
+    chown gps gps /sys/class/gpsdrv/gps/pwrsave
+    chown gps gps /sys/class/gpsdrv/gps/status
+    chown gps gps /sys/class/gpsdrv/gps/rdelay
+
+# USB: there is no USB HAL, so Settings greys out the USB menu and Android 10
+# resets USB to "charging only" at boot and on every replug. Switch MTP back on
+# whenever that happens (same as tapping "File transfer").
+on property:sys.boot_completed=1 && property:sys.usb.config=adb
+    exec_background - system system -- /system/bin/svc usb setFunctions mtp
+
+on property:sys.boot_completed=1 && property:sys.usb.config=none
+    exec_background - system system -- /system/bin/svc usb setFunctions mtp

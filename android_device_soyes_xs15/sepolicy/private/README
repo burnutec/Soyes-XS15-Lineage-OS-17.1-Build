@@ -1,0 +1,5 @@
+Device sepolicy goes here (file_contexts, *.te).
+Bring-up runs permissive; collect denials with:
+  adb shell dmesg | grep avc
+  adb logcat | grep avc
+then turn them into rules with audit2allow.

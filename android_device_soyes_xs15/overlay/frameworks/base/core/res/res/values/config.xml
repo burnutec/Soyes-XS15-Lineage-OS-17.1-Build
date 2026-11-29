@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soyes XS15 framework overlay: tiny screen + weak MT6580 -->
+<resources>
+    <!-- Navigation: gestures save 48dp of a 640px tall screen -->
+    <bool name="config_showNavigationBar">true</bool>
+
+    <!-- Fewer cached background processes (2 GB RAM, 4x A7) -->
+    <integer name="config_maxCachedProcesses" translatable="false">12</integer>
+
+    <!-- No split-screen work for Mali-400 -->
+    <bool name="config_supportsMultiWindow">false</bool>
+    <bool name="config_forceDefaultOrientation">true</bool>
+
+    <!-- Doze helps the 900 mAh battery a lot -->
+    <bool name="config_enableAutoPowerModes">true</bool>
+    <bool name="config_dozeAfterScreenOffByDefault">true</bool>
+
+    <!-- 3G only phone: no VoLTE/VoWiFi menus -->
+    <bool name="config_device_volte_available">false</bool>
+    <bool name="config_device_wfc_ims_available">false</bool>
+
+    <!-- Battery capacity for power stats -->
+    <string name="config_batteryCapacity" translatable="false">900</string>
+</resources>
