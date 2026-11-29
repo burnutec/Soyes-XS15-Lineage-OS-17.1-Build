@@ -1,0 +1,3 @@
+libeffectsconfig.so
+liblogwrap.so
+libstdc++.so
