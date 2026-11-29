@@ -18,6 +18,6 @@ no GPS fix
 SELinux permissive
 3G only works where 3G networks still exist
 Blobs: not included. Take them from your own stock dump.
-Needs: the SurfaceFlinger patch from patches/, applied to frameworks/native.
+Needs: the SurfaceFlinger patch from android_device_soyes_xs15/patches/, applied to frameworks/native.
 Fresh install: flash vendor.img from TWRP before the ROM zip.
 
